@@ -1,0 +1,30 @@
+name: Studio Build and Deploy
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "apps/studio/**"
+      - ".github/workflows/studio.yml"
+      - ".github/workflows/app.yml"
+  pull_request:
+    branches: [main]
+    paths:
+      - "apps/studio/**"
+      - ".github/workflows/studio.yml"
+      - ".github/workflows/app.yml"
+  workflow_dispatch:
+
+jobs:
+  studio:
+    name: Studio
+    uses: ./.github/workflows/app.yml
+    permissions:
+      contents: read
+      id-token: write # This is required for aws oidc connection
+    with:
+      app: studio
+      bucket: ui-studio
+    secrets:
+      AWS_ROLE: ${{ secrets.AWS_ROLE }}
+      CLOUDFRONT_DISTRIBUTION_ID: ${{ secrets.UI_STUDIO_CLOUDFRONT_DISTRIBUTION_ID }}

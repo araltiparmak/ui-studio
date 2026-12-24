@@ -1,0 +1,22 @@
+name: Studio Terraform Apply
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "apps/studio/terraform/**"
+      - ".github/workflows/studio-tf-apply.yml"
+      - ".github/workflows/app-tf-apply.yml"
+  workflow_dispatch:
+
+jobs:
+  studio:
+    name: Studio
+    uses: ./.github/workflows/app-tf-apply.yml
+    permissions:
+      contents: read
+      id-token: write # This is required for aws oidc connection
+    with:
+      app: studio
+    secrets:
+      AWS_ROLE: ${{ secrets.AWS_ROLE }}

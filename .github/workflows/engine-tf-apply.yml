@@ -1,0 +1,22 @@
+name: Engine Terraform Apply
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "apps/engine/terraform/**"
+      - ".github/workflows/engine-tf-apply.yml"
+      - ".github/workflows/app-tf-apply.yml"
+  workflow_dispatch:
+
+jobs:
+  engine:
+    name: Engine
+    uses: ./.github/workflows/app-tf-apply.yml
+    permissions:
+      contents: read
+      id-token: write # This is required for aws oidc connection
+    with:
+      app: engine
+    secrets:
+      AWS_ROLE: ${{ secrets.AWS_ROLE }}
