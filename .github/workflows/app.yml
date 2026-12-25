@@ -1,23 +1,35 @@
-name: Build and Deploy
+name: App
 
+# Shared build and deploy. studio.yml and engine.yml call it.
 on:
-  push:
-    branches: [main]
-  pull_request:
-    branches: [main]
+  workflow_call:
+    inputs:
+      app:
+        description: Folder under apps/
+        required: true
+        type: string
+      bucket:
+        required: true
+        type: string
+    secrets:
+      AWS_ROLE:
+        required: true
+      CLOUDFRONT_DISTRIBUTION_ID:
+        required: true
 
 env:
   NODE_VERSION: 22
   AWS_REGION: eu-central-1
-  PROJECT_NAME: ui-studio
-  BUCKET_NAME: ui-studio
 
 jobs:
   build:
     name: Build
     runs-on: ubuntu-latest
     permissions:
-      id-token: write # This is required for aws oidc connection
+      contents: read
+    defaults:
+      run:
+        working-directory: apps/${{ inputs.app }}
 
     steps:
       - name: Checkout
@@ -31,6 +43,7 @@ jobs:
         with:
           node-version: ${{ env.NODE_VERSION }}
           cache: "yarn"
+          cache-dependency-path: apps/${{ inputs.app }}/yarn.lock
 
       - run: yarn install
       - run: yarn format:check
@@ -41,20 +54,24 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: dist
-          path: dist
+          path: apps/${{ inputs.app }}/dist
 
   deploy:
     name: Deploy
     if: github.ref == 'refs/heads/main'
     needs: build
     runs-on: ubuntu-latest
-    concurrency: deploy
+    concurrency: deploy-${{ inputs.app }}
 
     permissions:
       id-token: write # This is required for aws oidc connection
 
     steps:
-      - uses: actions/checkout@v4
+      # S3 is synced with --delete, so stop before it when the cache can't be cleared.
+      - name: Check CloudFront distribution id
+        env:
+          DISTRIBUTION_ID: ${{ secrets.CLOUDFRONT_DISTRIBUTION_ID }}
+        run: test -n "$DISTRIBUTION_ID" || { echo "::error::CloudFront distribution id secret is missing"; exit 1; }
 
       - name: Download artifact
         uses: actions/download-artifact@v4
@@ -69,8 +86,8 @@ jobs:
           aws-region: ${{ env.AWS_REGION }}
 
       - name: Deploy app to S3
-        run: aws s3 sync dist/ s3://${{ env.BUCKET_NAME }} --delete
+        run: aws s3 sync dist/ s3://${{ inputs.bucket }} --delete
 
       - name: Invalidate CloudFront
         run: |
-          aws cloudfront create-invalidation --distribution-id ${{ secrets.UI_STUDIO_CLOUDFRONT_DISTRIBUTION_ID }} --paths "/*"
+          aws cloudfront create-invalidation --distribution-id ${{ secrets.CLOUDFRONT_DISTRIBUTION_ID }} --paths "/*"

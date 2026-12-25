@@ -6,6 +6,8 @@ updates:
       interval: "monthly"
 
   - package-ecosystem: "npm"
-    directory: "/"
+    directories:
+      - "/apps/studio"
+      - "/apps/engine"
     schedule:
       interval: "monthly"

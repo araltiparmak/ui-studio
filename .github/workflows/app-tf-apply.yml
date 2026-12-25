@@ -1,24 +1,29 @@
-name: Terraform Apply
+name: App Terraform Apply
 
+# Shared apply. studio-tf-apply.yml and engine-tf-apply.yml call it.
 on:
-  push:
-    branches: [main]
-    paths:
-      - "terraform/**"
-      - ".github/workflows/tf-apply.yml"
+  workflow_call:
+    inputs:
+      app:
+        description: Folder under apps/
+        required: true
+        type: string
+    secrets:
+      AWS_ROLE:
+        required: true
 
 env:
   AWS_REGION: eu-central-1
   TERRAFORM_VERSION: 1.10.4
-  TERRAFORM_WORKING_DIRECTORY: terraform
 
 jobs:
   terraform-apply:
     name: Terraform Apply
+    if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     defaults:
       run:
-        working-directory: ${{ env.TERRAFORM_WORKING_DIRECTORY }}
+        working-directory: apps/${{ inputs.app }}/terraform
 
     permissions:
       id-token: write # This is required for aws oidc connection
@@ -27,7 +32,6 @@ jobs:
     steps:
       - name: Checkout Repository
         uses: actions/checkout@v4
-
 
       - name: Configure AWS credentials
         uses: aws-actions/configure-aws-credentials@v4

@@ -1,53 +1,30 @@
-# Project URL: https://ui.araltiparmak.com/
-
-# React + TypeScript + Vite
-
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
-
-Currently, two official plugins are available:
-
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react/README.md) uses [Babel](https://babeljs.io/) for Fast Refresh
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react-swc) uses [SWC](https://swc.rs/) for Fast Refresh
-
-## Expanding the ESLint configuration
-
-If you are developing a production application, we recommend updating the configuration to enable type aware lint rules:
-
-- Configure the top-level `parserOptions` property like this:
-
-```js
-export default tseslint.config({
-  languageOptions: {
-    // other options...
-    parserOptions: {
-      project: ['./tsconfig.node.json', './tsconfig.app.json'],
-      tsconfigRootDir: import.meta.dirname,
-    },
-  },
-})
-```
-
-- Replace `tseslint.configs.recommended` to `tseslint.configs.recommendedTypeChecked` or `tseslint.configs.strictTypeChecked`
-- Optionally add `...tseslint.configs.stylisticTypeChecked`
-- Install [eslint-plugin-react](https://github.com/jsx-eslint/eslint-plugin-react) and update the config:
-
-```js
-// eslint.config.js
-import react from 'eslint-plugin-react'
-
-export default tseslint.config({
-  // Set the react version
-  settings: { react: { version: '18.3' } },
-  plugins: {
-    // Add the react plugin
-    react,
-  },
-  rules: {
-    // other rules...
-    // Enable its recommended rules
-    ...react.configs.recommended.rules,
-    ...react.configs['jsx-runtime'].rules,
-  },
-})
-```
 # ui-studio
+
+Describe a form in plain words and get a working one.
+
+| App | What it does | Live |
+|---|---|---|
+| [`apps/studio`](apps/studio) | Turns a prompt into a form | https://ui.araltiparmak.com, https://promptsmith.araltiparmak.com |
+| [`apps/engine`](apps/engine) | Shows a generated form at `/forms/<id>` | https://formsmith.araltiparmak.com |
+
+Studio sends the prompt to an API on AWS, which generates and stores the form. Engine loads the form from the same API by its id. The API's code is not in this repo.
+
+`apps/engine` was the separate `ui-engine` repo until December 2026. Its git history is kept here.
+
+## Run an app
+
+Each app has its own dependencies and `yarn.lock`, so run commands inside its folder:
+
+```sh
+corepack enable
+cd apps/studio   # or apps/engine
+yarn install
+yarn start
+yarn format:check && yarn lint && yarn build
+```
+
+## Deploy
+
+A push to `main` deploys only the app whose folder changed: the build goes to its S3 bucket, then its CloudFront cache is cleared. Changes in `apps/<app>/terraform` are applied automatically. The deploy and apply workflows can also be started by hand from the Actions tab.
+
+Both apps deploy with the IAM role in the `AWS_ROLE` secret. `UI_STUDIO_CLOUDFRONT_DISTRIBUTION_ID` and `UI_ENGINE_CLOUDFRONT_DISTRIBUTION_ID` hold the distribution ids.
