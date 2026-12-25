@@ -9,7 +9,7 @@ Describe a form in plain words and get a working one.
 
 Studio sends the prompt to an API on AWS, which generates and stores the form. Engine loads the form from the same API by its id. The API's code is not in this repo.
 
-`apps/engine` was the separate `ui-engine` repo until December 2026. Its git history is kept here.
+`apps/engine` was the separate `ui-engine` repo until December 2026. Its earlier git history stays in [that repo](https://github.com/araltiparmak/ui-engine).
 
 ## Run an app
 
