@@ -3,17 +3,10 @@ module "website" {
   domain_name         = local.bucket
   with_cloudfront     = true
   cloudfront_aliases  = ["ui.araltiparmak.com", "promptsmith.araltiparmak.com"]
-  acm_certificate_arn = local.acm_certificate_arn
+  acm_certificate_arn = data.aws_acm_certificate.site.arn
 }
 
-data "aws_secretsmanager_secret" "acm_cert" {
-  name = "cloudfront_cert"
-}
-
-data "aws_secretsmanager_secret_version" "acm_cert_version" {
-  secret_id = data.aws_secretsmanager_secret.acm_cert.id
-}
-
-locals {
-  acm_certificate_arn = jsondecode(data.aws_secretsmanager_secret_version.acm_cert_version.secret_string)["cloudfront_cert"]
+data "aws_acm_certificate" "site" {
+  provider = aws.us_east_1
+  domain   = "*.araltiparmak.com"
 }
